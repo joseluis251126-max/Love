@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti 💌</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Dancing Script para un toque tierno y romántico -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Configuración de fuentes y fondo pastel suave */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #fef6f0 50%, #fde8ec 100%);
+            overflow: hidden;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-romantic {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* --- Estilos del Sobre --- */
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-wrapper {
+                width: 380px;
+                height: 250px;
+            }
+        }
+
+        .envelope-wrapper:not(.open):hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        /* Parte trasera del sobre */
+        .envelope-back {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #f4c2c2;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px -10px rgba(219, 112, 147, 0.25);
+            z-index: 1;
+        }
+
+        /* La carta / tarjeta que se desliza hacia arriba */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%) translateY(0);
+            width: 90%;
+            height: 92%;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            transition: transform 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) 0.25s,
+                        height 0.9s ease 0.25s,
+                        box-shadow 0.9s ease 0.25s;
+            overflow: visible;
+        }
+
+        /* Cuando el sobre está abierto, la carta sube y muestra al gatito */
+        .envelope-wrapper.open .letter {
+            transform: translateX(-50%) translateY(-135px);
+            height: 112%;
+            box-shadow: 0 15px 35px rgba(236, 72, 153, 0.18);
+            z-index: 6;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-wrapper.open .letter {
+                transform: translateX(-50%) translateY(-155px);
+                height: 115%;
+            }
+        }
+
+        /* Solapa frontal izquierda, derecha e inferior */
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+            pointer-events: none;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .envelope-front::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 110px 0 110px 160px;
+            border-color: transparent transparent transparent #fad4d8;
+        }
+
+        .envelope-front::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 110px 160px 110px 0;
+            border-color: transparent #fad4d8 transparent transparent;
+        }
+
+        .envelope-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 160px 125px 160px;
+            border-color: transparent transparent #f8c8ce transparent;
+            z-index: 5;
+            pointer-events: none;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-front::before {
+                border-width: 125px 0 125px 190px;
+            }
+            .envelope-front::after {
+                border-width: 125px 190px 125px 0;
+            }
+            .envelope-bottom {
+                border-width: 0 190px 145px 190px;
+            }
+        }
+
+        /* Solapa superior animada */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 125px 160px 0 160px;
+            border-color: #f3b5bd transparent transparent transparent;
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s 0.3s;
+            z-index: 6;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .envelope-flap {
+                border-width: 145px 190px 0 190px;
+            }
+        }
+
+        .envelope-wrapper.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Sello de corazón rojo */
+        .heart-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -45%);
+            z-index: 7;
+            transition: opacity 0.35s ease, transform 0.4s ease;
+            filter: drop-shadow(0 4px 6px rgba(190, 18, 60, 0.3));
+        }
+
+        .envelope-wrapper.open .heart-seal {
+            opacity: 0;
+            transform: translate(-50%, -80%) scale(0.5);
+            pointer-events: none;
+        }
+
+        .envelope-wrapper:not(.open) .heart-seal {
+            animation: heartbeat 2.2s infinite ease-in-out;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: translate(-50%, -45%) scale(1); }
+            14% { transform: translate(-50%, -45%) scale(1.12); }
+            28% { transform: translate(-50%, -45%) scale(1); }
+            42% { transform: translate(-50%, -45%) scale(1.08); }
+            70% { transform: translate(-50%, -45%) scale(1); }
+        }
+
+        /* --- Animaciones del Gatito SVG --- */
+        .cat-container {
+            width: 100%;
+            max-width: 240px;
+            opacity: 0;
+            transform: translateY(15px) scale(0.92);
+            transition: opacity 0.5s ease 0.55s, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.55s;
+        }
+
+        .envelope-wrapper.open .cat-container {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Parpadeo suave */
+        .cat-eye-blink {
+            transform-origin: center;
+            animation: blink 4s infinite;
+        }
+
+        @keyframes blink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        /* Orejitas moviéndose */
+        .ear-left {
+            transform-origin: 72px 68px;
+            animation: wiggle-left 3.5s infinite ease-in-out;
+        }
+
+        .ear-right {
+            transform-origin: 128px 68px;
+            animation: wiggle-right 3.8s infinite ease-in-out;
+        }
+
+        @keyframes wiggle-left {
+            0%, 80%, 100% { transform: rotate(0deg); }
+            85% { transform: rotate(-10deg); }
+            90% { transform: rotate(4deg); }
+            95% { transform: rotate(-5deg); }
+        }
+
+        @keyframes wiggle-right {
+            0%, 75%, 100% { transform: rotate(0deg); }
+            80% { transform: rotate(10deg); }
+            86% { transform: rotate(-3deg); }
+            92% { transform: rotate(6deg); }
+        }
+
+        /* Cola balanceándose */
+        .cat-tail {
+            transform-origin: 138px 135px;
+            animation: wag-tail 2.4s infinite ease-in-out;
+        }
+
+        @keyframes wag-tail {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(12deg); }
+        }
+
+        /* Balanceo suave del cartel "Te extraño" */
+        .sign-group {
+            transform-origin: 100px 140px;
+            animation: gentle-sway 3.2s infinite ease-in-out;
+        }
+
+        @keyframes gentle-sway {
+            0%, 100% { transform: rotate(-1.5deg); }
+            50% { transform: rotate(1.5deg); }
+        }
+
+        /* --- Corazones flotantes --- */
+        .floating-heart {
+            position: fixed;
+            bottom: -40px;
+            pointer-events: none;
+            z-index: 20;
+            animation: float-up linear forwards;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.9;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-110vh) translateX(var(--drift, 40px)) rotate(var(--rot, 25deg)) scale(1.1);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen px-4 py-10 relative">
+
+    <!-- Contenedor principal -->
+    <main class="flex flex-col items-center justify-center w-full max-w-md z-10 transition-all duration-700" id="mainContainer">
+        
+        <!-- Espacio superior para que la carta abierta respire bien -->
+        <div class="h-24 sm:h-28 transition-all duration-700" id="topSpacer"></div>
+
+        <!-- Sobre Interactivo -->
+        <div class="envelope-wrapper" id="envelope" role="button" tabindex="0" aria-label="Abrir carta de amor">
+            <!-- Fondo del sobre -->
+            <div class="envelope-back"></div>
+
+            <!-- Carta con el Gatito y el cartel -->
+            <div class="letter" id="letter">
+                <div class="cat-container flex flex-col items-center">
+                    <!-- SVG del Gatito Tierno -->
+                    <svg viewBox="0 0 200 185" class="w-full h-auto drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Cola animada -->
+                        <path class="cat-tail" d="M 135 135 Q 168 125 162 96 Q 158 84 148 90" fill="none" stroke="#fff6f0" stroke-width="11" stroke-linecap="round"/>
+                        <path class="cat-tail" d="M 135 135 Q 168 125 162 96 Q 158 84 148 90" fill="none" stroke="#f2d7cc" stroke-width="1.5" stroke-linecap="round"/>
+
+                        <!-- Cuerpo del gatito -->
+                        <ellipse cx="100" cy="128" rx="44" ry="38" fill="#fffaf7" stroke="#f0d5c8" stroke-width="2"/>
+
+                        <!-- Oreja izquierda -->
+                        <g class="ear-left">
+                            <path d="M 60 76 L 52 38 Q 52 30 60 35 L 84 56 Z" fill="#fffaf7" stroke="#f0d5c8" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M 63 68 L 58 44 Q 58 40 62 43 L 78 57 Z" fill="#f9cbd3"/>
+                        </g>
+
+                        <!-- Oreja derecha -->
+                        <g class="ear-right">
+                            <path d="M 140 76 L 148 38 Q 148 30 140 35 L 116 56 Z" fill="#fffaf7" stroke="#f0d5c8" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M 137 68 L 142 44 Q 142 40 138 43 L 122 57 Z" fill="#f9cbd3"/>
+                        </g>
+
+                        <!-- Cabeza del gatito -->
+                        <ellipse cx="100" cy="82" rx="46" ry="38" fill="#fffaf7" stroke="#f0d5c8" stroke-width="2"/>
+
+                        <!-- Mejillas sonrojadas -->
+                        <ellipse cx="70" cy="92" rx="9" ry="5.5" fill="#ffb6c1" opacity="0.6"/>
+                        <ellipse cx="130" cy="92" rx="9" ry="5.5" fill="#ffb6c1" opacity="0.6"/>
+
+                        <!-- Ojos con parpadeo -->
+                        <g class="cat-eye-blink">
+                            <!-- Ojo izquierdo -->
+                            <circle cx="80" cy="80" r="6" fill="#4a3733"/>
+                            <circle cx="78" cy="77.5" r="2" fill="#ffffff"/>
+                            <!-- Ojo derecho -->
+                            <circle cx="120" cy="80" r="6" fill="#4a3733"/>
+                            <circle cx="118" cy="77.5" r="2" fill="#ffffff"/>
+                        </g>
+
+                        <!-- Nariz en forma de corazón/triángulo rosado -->
+                        <path d="M 96 86 Q 100 84 104 86 Q 100 91 96 86 Z" fill="#f48fb1"/>
+
+                        <!-- Boquita tierna -->
+                        <path d="M 92 92 Q 96 97 100 91 Q 104 97 108 92" fill="none" stroke="#8d6e63" stroke-width="1.8" stroke-linecap="round"/>
+
+                        <!-- Bigotes -->
+                        <g stroke="#d7b8ab" stroke-width="1.4" stroke-linecap="round">
+                            <line x1="56" y1="86" x2="40" y2="83"/>
+                            <line x1="56" y1="92" x2="42" y2="94"/>
+                            <line x1="144" y1="86" x2="160" y2="83"/>
+                            <line x1="144" y1="92" x2="158" y2="94"/>
+                        </g>
+
+                        <!-- Cartel "Te extraño" sostenido por el gatito -->
+                        <g class="sign-group">
+                            <!-- Sombra suave del cartel -->
+                            <rect x="28" y="109" width="144" height="58" rx="14" fill="#f8bbd0" opacity="0.35"/>
+                            <!-- Cartel blanco crema -->
+                            <rect x="26" y="106" width="148" height="56" rx="14" fill="#fffdfd" stroke="#f48fb1" stroke-width="2.5"/>
+                            <!-- Pequeños corazones en las esquinas del cartel -->
+                            <path d="M 40 118 c -2 -3 -6 -1 -6 2 c 0 3 6 6 6 6 s 6 -3 6 -6 c 0 -3 -4 -5 -6 -2 z" fill="#f472b6" opacity="0.8"/>
+                            <path d="M 160 118 c -2 -3 -6 -1 -6 2 c 0 3 6 6 6 6 s 6 -3 6 -6 c 0 -3 -4 -5 -6 -2 z" fill="#f472b6" opacity="0.8"/>
+                            <!-- Texto legible y romántico -->
+                            <text x="100" y="143" text-anchor="middle" font-family="'Dancing Script', cursive" font-size="30" font-weight="700" fill="#be185d">Te extraño</text>
+
+                            <!-- Patitas sosteniendo el cartel por arriba -->
+                            <ellipse cx="62" cy="107" rx="10" ry="7.5" fill="#fffaf7" stroke="#f0d5c8" stroke-width="2"/>
+                            <ellipse cx="138" cy="107" rx="10" ry="7.5" fill="#fffaf7" stroke="#f0d5c8" stroke-width="2"/>
+                            <!-- Almohadillas rosadas -->
+                            <circle cx="59" cy="108" r="1.5" fill="#f9cbd3"/>
+                            <circle cx="65" cy="108" r="1.5" fill="#f9cbd3"/>
+                            <circle cx="135" cy="108" r="1.5" fill="#f9cbd3"/>
+                            <circle cx="141" cy="108" r="1.5" fill="#f9cbd3"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Solapas frontales del sobre -->
+            <div class="envelope-front"></div>
+            <div class="envelope-bottom"></div>
+
+            <!-- Solapa superior -->
+            <div class="envelope-flap"></div>
+
+            <!-- Sello de corazón rojo -->
+            <div class="heart-seal" aria-hidden="true">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-rose-500 flex items-center justify-center border-2 border-rose-200">
+                    <svg class="w-6 h-6 sm:w-7 sm:h-7 text-white fill-current" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Texto sutil debajo del sobre -->
+        <p id="hintText" class="mt-8 text-rose-400 text-sm sm:text-base font-medium tracking-wide text-center transition-all duration-500">
+            Haz clic para abrir tu carta
+        </p>
+
+        <!-- Botón discreto para cerrar/abrir -->
+        <button id="toggleBtn" class="mt-4 px-5 py-2 rounded-full bg-white/80 hover:bg-white text-rose-500 border border-rose-200 shadow-sm text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 opacity-0 pointer-events-none active:scale-95">
+            Cerrar carta
+        </button>
+
+    </main>
+
+    <!-- Lógica Interactiva -->
+    <script>
+        const envelope = document.getElementById('envelope');
+        const hintText = document.getElementById('hintText');
+        const toggleBtn = document.getElementById('toggleBtn');
+        let isOpen = false;
+        let heartInterval = null;
+
+        // Colores pastel y románticos para los corazones flotantes
+        const heartColors = ['#fb7185', '#f43f5e', '#f9a8d4', '#fda4af', '#f472b6'];
+
+        // Función para crear un corazón flotante
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+
+            const size = Math.random() * 18 + 12; // Entre 12px y 30px
+            const left = Math.random() * 100; // Posición horizontal aleatoria
+            const duration = Math.random() * 3.5 + 4; // Entre 4s y 7.5s
+            const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+            const drift = (Math.random() - 0.5) * 120; // Deriva lateral
+            const rot = (Math.random() - 0.5) * 60; // Rotación
+
+            heart.style.left = `${left}vw`;
+            heart.style.animationDuration = `${duration}s`;
+            heart.style.setProperty('--drift', `${drift}px`);
+            heart.style.setProperty('--rot', `${rot}deg`);
+
+            heart.innerHTML = `
+                <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            `;
+
+            document.body.appendChild(heart);
+
+            // Limpiar el elemento cuando termine la animación
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        // Iniciar lluvia suave de corazones
+        function startHearts() {
+            // Explosión inicial tierna
+            for (let i = 0; i < 8; i++) {
+                setTimeout(createFloatingHeart, i * 180);
+            }
+            // Continuar suavemente
+            heartInterval = setInterval(createFloatingHeart, 550);
+        }
+
+        // Detener nuevos corazones al cerrar
+        function stopHearts() {
+            if (heartInterval) {
+                clearInterval(heartInterval);
+                heartInterval = null;
+            }
+        }
+
+        // Alternar estado abierto / cerrado
+        function toggleEnvelope() {
+            isOpen = !isOpen;
+            envelope.classList.toggle('open', isOpen);
+
+            if (isOpen) {
+                hintText.style.opacity = '0';
+                hintText.style.transform = 'translateY(8px)';
+                toggleBtn.classList.remove('opacity-0', 'pointer-events-none');
+                toggleBtn.textContent = 'Cerrar carta';
+                startHearts();
+            } else {
+                hintText.style.opacity = '1';
+                hintText.style.transform = 'translateY(0)';
+                toggleBtn.textContent = 'Abrir carta';
+                stopHearts();
+            }
+        }
+
+        // Eventos de clic y teclado
+        envelope.addEventListener('click', toggleEnvelope);
+        envelope.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleEnvelope();
+            }
+        });
+
+        toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleEnvelope();
+        });
+    </script>
+</body>
+</html>
